@@ -1,0 +1,168 @@
+using System;
+using PurrNet;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(CharacterController))]
+public class PlayerController : NetworkBehaviour
+{
+    [Header("Movement Settings")]
+    [SerializeField] private float moveSpeed = 10f;
+    [SerializeField] private float jumpForce = 1f;
+    [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private float groundCheckDistance = 0.2f;
+
+    [Header("Look Settings")]
+    [SerializeField] private float lookSensitivity = 80f;
+    [SerializeField] private float maxLookAngle = 80f;
+
+    [Header("References")]
+    [SerializeField] private Camera playerCamera;
+    
+    private CharacterController characterController;
+
+    // persist velocity across frames
+    private Vector3 velocity;
+
+    protected override void OnSpawned()
+    {
+        base.OnSpawned();
+
+        enabled = isOwner;
+        playerCamera.gameObject.SetActive(isOwner); // activate the camera when we're the owner
+    }
+
+    private void OnDisable()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    private void Start()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        characterController = GetComponent<CharacterController>();
+
+        if (playerCamera == null)
+        {
+            enabled = false;
+            return;
+        }
+    }
+
+    private void Update()
+    {
+        HandleMovement();
+        HandleRotation();
+    }
+
+    // whether jump was requested
+    // should be reset to false after using
+    private bool jumpPressed;
+
+    void OnJump()
+    {
+        jumpPressed = true;
+    }
+
+    // move input from PlayerInput
+    private Vector2 moveInput;
+
+    void OnMovement(InputValue value)
+    {
+        moveInput = value.Get<Vector2>();
+    }
+
+    private float airControl = 0.5f;
+
+    private void HandleMovement()
+    {
+        bool isGrounded = IsGrounded();
+
+        // if it's grounded and existing y velocity is greater than zero
+        // reset to -2f
+        // -2f is more stable than 0f
+        if (isGrounded && velocity.y < 0)
+        {
+            velocity.y = -2f;
+        }
+
+        Vector3 desiredVelocity = (transform.right * moveInput.x + transform.forward * moveInput.y) * moveSpeed;
+
+        if (isGrounded)
+        {
+            velocity.x = desiredVelocity.x;
+            velocity.z = desiredVelocity.z;
+        }
+        else if (airControl > 0f)
+        {
+            Vector3 horizontal = new(velocity.x, 0f, velocity.z);
+            // try to move from current position to desired position limited by air control x move speed x delta time
+            horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * moveSpeed * Time.deltaTime);
+            velocity.x = horizontal.x;
+            velocity.z = horizontal.z;
+        }
+
+        // if grounded and jump pressed then calculate upward velocity
+        if (jumpPressed && isGrounded)
+        {
+            velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
+        }
+        jumpPressed = false; // reset jump
+
+        // apply gravity
+        velocity.y += gravity * Time.deltaTime;
+
+        // apply final calculated velocity
+        characterController.Move(velocity * Time.deltaTime);
+    }
+
+    private Vector2 lookDirection;
+    private float verticalRotation = 0f;
+
+    void OnLook(InputValue value)
+    {
+        lookDirection = value.Get<Vector2>();
+    }
+
+    private void HandleRotation()
+    {
+        float mouseX = lookDirection.x * lookSensitivity * Time.deltaTime;
+        float mouseY = lookDirection.y * lookSensitivity * Time.deltaTime;
+
+        verticalRotation -= mouseY;
+        verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);
+        playerCamera.transform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+
+        transform.Rotate(Vector3.up * mouseX);
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody body = hit.collider.attachedRigidbody;
+
+        if (body == null || body.isKinematic) { return; }
+
+        if (hit.moveDirection.y < -0.3) { return; }
+
+        var pushDir = new Vector3(hit.moveDirection.x, 0, hit.moveDirection.z);
+        
+        body.linearVelocity = pushDir * 2.0f;
+    }
+
+    private bool IsGrounded()
+    {
+        // todo: maybe replace with sphere check
+        return Physics.Raycast(transform.position + Vector3.up * 0.03f, Vector3.down, groundCheckDistance);
+    }
+
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(transform.position + Vector3.up * 0.03f, Vector3.down * groundCheckDistance);
+    }
+#endif
+}

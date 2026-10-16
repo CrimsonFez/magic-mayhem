@@ -108,3 +108,9 @@ InitTestScene*.unity*
 
 # ignore vscode stuff
 .vscode
+
+/game.x86_64
+/game_Data/
+/UnityPlayer.so
+/libdecor-*
+/*_BurstDebugInformation_DoNotShip/
