@@ -108,6 +108,8 @@ public class PlayerController : NetworkBehaviour
         // if grounded and jump pressed then calculate upward velocity
         if (jumpPressed && isGrounded)
         {
+            // todo: remove log line
+            Debug.Log("player jumped");
             velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
         }
         jumpPressed = false; // reset jump
