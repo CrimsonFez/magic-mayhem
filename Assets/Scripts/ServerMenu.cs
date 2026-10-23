@@ -23,7 +23,11 @@ public class ServerMenu : MonoBehaviour
     {
         networkManager.StartServer();
         networkManager.StartClient();
+
+
+        // todo: go to map selection
         menuPanel.SetActive(false);
+        networkManager.sceneModule.LoadSceneAsync("DebugMap");
     }
 
     private void Join()
