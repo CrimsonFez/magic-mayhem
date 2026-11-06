@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: cd0db06e6743f1d45ac02a21f8921afe
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 167525
+  packageName: Low Poly Wizard Pack
+  packageVersion: 1.4.5
+  assetPath: Assets/LowPolyWizard/Assets/Materials/WizardThings.mat
+  uploadId: 431808

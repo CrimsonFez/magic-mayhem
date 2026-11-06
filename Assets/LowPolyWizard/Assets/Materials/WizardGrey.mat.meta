@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 5d2139bffa43040439bfbf1518fca74e
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 167525
+  packageName: Low Poly Wizard Pack
+  packageVersion: 1.4.5
+  assetPath: Assets/LowPolyWizard/Assets/Materials/WizardGrey.mat
+  uploadId: 431808

@@ -1,0 +1,8 @@
+*****WIZARD IMPORT SETTINGS****
+
+-The 'Convert Units' box has to be unchecked within the Import Settings tab of the Wizard model (this should be already defaulted upon import)!
+If the user decides to have this option enabled then the 'Scale Factor'of both meshes has to be set to 100.
+
+-Different .fbx variants are provided in the Meshes folder. The example scene is assembled with a .fbx 6.1 ASCII. This file contains all the animations.
+
+Happy development!

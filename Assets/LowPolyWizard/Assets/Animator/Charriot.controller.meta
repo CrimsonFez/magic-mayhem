@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 25886ca1e35040649b906d0468b0f88c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 9100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 167525
+  packageName: Low Poly Wizard Pack
+  packageVersion: 1.4.5
+  assetPath: Assets/LowPolyWizard/Assets/Animator/Charriot.controller
+  uploadId: 431808

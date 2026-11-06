@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 620195fe151807044b5a3da91b143dd7
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 2100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 167525
+  packageName: Low Poly Wizard Pack
+  packageVersion: 1.4.5
+  assetPath: Assets/LowPolyWizard/Assets/Materials/LowPolyDonkey.mat
+  uploadId: 431808

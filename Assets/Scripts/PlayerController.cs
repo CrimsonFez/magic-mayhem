@@ -66,7 +66,6 @@ public class PlayerController : NetworkBehaviour
     {
         jumpPressed = true;
     }
-
     // move input from PlayerInput
     private Vector2 moveInput;
 

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: d8127f7fe484b084ca96db8e959ca7c9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 9100000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 167525
+  packageName: Low Poly Wizard Pack
+  packageVersion: 1.4.5
+  assetPath: Assets/LowPolyWizard/Assets/Animator/Donkey.controller
+  uploadId: 431808
