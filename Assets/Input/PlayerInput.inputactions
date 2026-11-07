@@ -47,29 +47,9 @@
                     "priority": 0
                 },
                 {
-                    "name": "Attack",
+                    "name": "Fire",
                     "type": "Button",
-                    "id": "68498824-9c9c-492e-b787-e6be4ef5c793",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "AttackRelease",
-                    "type": "Button",
-                    "id": "7f810064-7c18-41d8-98d1-e648a7e8d04d",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
-                    "name": "Reload",
-                    "type": "Button",
-                    "id": "fd32e29e-d1c1-4493-9c63-aeedc21f2edb",
+                    "id": "d83c8004-db2a-4d05-b056-15e703e6bdf9",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -168,34 +148,12 @@
                 },
                 {
                     "name": "",
-                    "id": "e0c9a6ec-ada1-4279-998a-e0bc3d5e024d",
+                    "id": "09727433-b390-4e07-af7a-8fbf1c5fb539",
                     "path": "<Mouse>/leftButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Attack",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "27e5cf4c-0ca2-4b79-b045-2dbea534829f",
-                    "path": "<Mouse>/leftButton",
-                    "interactions": "Press(behavior=1)",
-                    "processors": "",
-                    "groups": "",
-                    "action": "AttackRelease",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "b62cb238-cb67-4c13-995a-97406b4a7a58",
-                    "path": "<Keyboard>/r",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Reload",
+                    "action": "Fire",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

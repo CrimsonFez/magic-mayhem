@@ -19,6 +19,8 @@ public class PlayerController : NetworkBehaviour
 
     [Header("References")]
     [SerializeField] private Camera playerCamera;
+
+    [SerializeField] private Player player;
     
     private CharacterController characterController;
 
@@ -29,7 +31,7 @@ public class PlayerController : NetworkBehaviour
     {
         base.OnSpawned();
 
-        enabled = isOwner;
+        enabled = isOwner; // only enable this GameObject for the owner
         playerCamera.gameObject.SetActive(isOwner); // activate the camera when we're the owner
     }
 
@@ -98,7 +100,8 @@ public class PlayerController : NetworkBehaviour
         else if (airControl > 0f)
         {
             Vector3 horizontal = new(velocity.x, 0f, velocity.z);
-            // try to move from current position to desired position limited by air control x move speed x delta time
+            // try to move from current position to desired position
+            // percent of distance moved is from airControl * moveSpeed * time since last frame (Time.deltaTime)
             horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * moveSpeed * Time.deltaTime);
             velocity.x = horizontal.x;
             velocity.z = horizontal.z;
@@ -143,14 +146,19 @@ public class PlayerController : NetworkBehaviour
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
         Rigidbody body = hit.collider.attachedRigidbody;
-
+        
+        // make sure body exists
         if (body == null || body.isKinematic) { return; }
 
+        // if the character is falling into the body at less than -0.3 then skip
         if (hit.moveDirection.y < -0.3) { return; }
 
         var pushDir = new Vector3(hit.moveDirection.x, 0, hit.moveDirection.z);
         
+        // todo: make push force dynamic based on mass and speed
         body.linearVelocity = pushDir * 2.0f;
+
+        // todo: apply force back on player character
     }
 
     private bool IsGrounded()

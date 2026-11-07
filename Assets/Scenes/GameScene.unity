@@ -324,7 +324,7 @@ MonoBehaviour:
   _networkRules: {fileID: 11400000, guid: d8799083b96579a42b8b2d03e4ceae98, type: 2}
   _visibilityRules: {fileID: 11400000, guid: 8f014a5bd8dc68646a2a3c0b18c5bbd8, type: 2}
   _authenticator: {fileID: 0}
-  _tickRate: 20
+  _tickRate: 50
   _mtuExceededBehaviour: 2
   _patchLingeringProcessBug: 0
 --- !u!4 &195498411
@@ -2239,7 +2239,6 @@ MonoBehaviour:
   joinButton: {fileID: 528816573}
   ipInput: {fileID: 1512828504}
   portInput: {fileID: 928782919}
-  sceneManager: {fileID: 0}
 --- !u!4 &1637637261
 Transform:
   m_ObjectHideFlags: 0
