@@ -2239,7 +2239,6 @@ MonoBehaviour:
   joinButton: {fileID: 528816573}
   ipInput: {fileID: 1512828504}
   portInput: {fileID: 928782919}
-  sceneManager: {fileID: 0}
 --- !u!4 &1637637261
 Transform:
   m_ObjectHideFlags: 0
