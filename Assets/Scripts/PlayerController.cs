@@ -21,6 +21,7 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private Camera playerCamera;
 
     [SerializeField] private Player player;
+    [SerializeField] private NetworkAnimator animator;
     
     private CharacterController characterController;
 
@@ -76,7 +77,7 @@ public class PlayerController : NetworkBehaviour
         moveInput = value.Get<Vector2>();
     }
 
-    private float airControl = 0.5f;
+    private float airControl = 1f;
 
     private void HandleMovement()
     {
@@ -121,6 +122,9 @@ public class PlayerController : NetworkBehaviour
 
         // apply final calculated velocity
         characterController.Move(velocity * Time.deltaTime);
+
+        animator.SetFloat("Forward", moveInput.y);
+        animator.SetFloat("Sideways", moveInput.x);
     }
 
     private Vector2 lookDirection;

@@ -22,13 +22,19 @@ public class WeaponController : NetworkBehaviour
     [SerializeField] private Transform staffHolder;
     // the location where wands should be
     [SerializeField] private Transform wandHolder;
+    [SerializeField] private Transform handHolder;
 
     private WeaponModel _currentModel;
 
     private Player _player;
-    private float _nextFireTime;          // server-side cooldown
-    private float _nextLocalFireTime;     // client-side, stops spamming RPCs
+    
+    // server-side cooldown
+    private float _nextFireTime;
+    
+    // client-side, stops spamming RPCs
+    private float _nextLocalFireTime;
 
+    // the currently equiped weapon's data
     private WeaponData Current
     {
         get
@@ -166,13 +172,6 @@ public class WeaponController : NetworkBehaviour
         }
     }
 
-    [ServerRpc]
-    public void Equip(int index)
-    {
-        if (index < 0 || index >= availableWeapons.Length) return;
-        equippedIndex.value = index;
-    }
-
     // the server tells each client to run this code
     // each client has its own version of the tracer being spawned
     [ObserversRpc]
@@ -187,13 +186,21 @@ public class WeaponController : NetworkBehaviour
         tracer.Init(_currentModel.Muzzle.position, to);
     }
 
+    // return the transform which should be used to parent the weapon prefab
     private Transform GetHolder(WeaponData weapon)
     {
-        if (weapon.holderType == WeaponHolderType.Wand) return this.wandHolder;
-        if (weapon.holderType == WeaponHolderType.Staff) return this.staffHolder;
+        if (isOwner)
+        {
+            if (weapon.holderType == WeaponHolderType.Wand) return this.wandHolder;
+            if (weapon.holderType == WeaponHolderType.Staff) return this.staffHolder;
+        } else
+        {
+            return this.handHolder;
+        }
         return null;
     }
 
+    // spawn the weapon model and place under the specified holder
     private void RefreshModel()
     {
         if (_currentModel != null) Destroy(_currentModel);
@@ -212,12 +219,17 @@ public class WeaponController : NetworkBehaviour
         _currentModel = Instantiate(weapon.modelPrefab, holder);
     }
 
-    public bool ServerEquip(WeaponData weapon)
+    // equip the specified weapon
+    // runs on server only
+    // i.e. called from weapon pickup script
+    // returns true when weapon equipped
+    // returns false when equipping failed
+    public bool Equip(WeaponData weapon)
     {
         if (!isServer) return false;
 
         int index = System.Array.IndexOf(availableWeapons, weapon);
-        if (index < 0) return false;           // this player can't use that weapon
+        if (index < 0) return false;
 
         equippedIndex.value = index;
         return true;

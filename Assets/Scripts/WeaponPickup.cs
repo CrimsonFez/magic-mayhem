@@ -33,7 +33,16 @@ public class WeaponPickup : NetworkBehaviour
         if (player == null || player.IsDead) return;
 
         var controller = player.GetComponentInChildren<WeaponController>();
-        if (controller == null || !controller.ServerEquip(weapon)) return;
+        if (controller == null)
+        {
+            Debug.Log($"player {player} is missing a weapon controller, cannot handle weapon equip");
+            return;
+        }
+        if (!controller.Equip(weapon))
+        {
+            Debug.Log($"failed to equip weapon for player {player} because their controller doesn't have the specified weapon");
+            return;
+        }
 
         available.value = false;
 

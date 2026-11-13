@@ -5,6 +5,7 @@ public class Player : NetworkBehaviour
 {
     [SerializeField] private SyncVar<int> health = new(100);
     [SerializeField] private SyncVar<int> kills = new(0);
+    [SerializeField] float respawnDelay = 3f;
 
     public int Health
     {
