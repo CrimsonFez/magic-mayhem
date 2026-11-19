@@ -103,7 +103,7 @@ public class PlayerController : NetworkBehaviour
             Vector3 horizontal = new(velocity.x, 0f, velocity.z);
             // try to move from current position to desired position
             // percent of distance moved is from airControl * moveSpeed * time since last frame (Time.deltaTime)
-            horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * moveSpeed * Time.deltaTime);
+            horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * (moveSpeed+5f) * Time.deltaTime);
             velocity.x = horizontal.x;
             velocity.z = horizontal.z;
         }
@@ -113,6 +113,7 @@ public class PlayerController : NetworkBehaviour
         {
             // todo: remove log line
             Debug.Log("player jumped");
+            animator.SetTrigger("Jump");
             velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
         }
         jumpPressed = false; // reset jump
@@ -126,6 +127,8 @@ public class PlayerController : NetworkBehaviour
         animator.SetFloat("Forward", moveInput.y);
         animator.SetFloat("Sideways", moveInput.x);
     }
+    private bool isAirborne =  false; //I seriously don't understand how to make this work at all. I don't even know how to check whether or not we are grounded!
+
 
     private Vector2 lookDirection;
     private float verticalRotation = 0f;
@@ -167,7 +170,9 @@ public class PlayerController : NetworkBehaviour
 
     private bool IsGrounded()
     {
-        // todo: maybe replace with sphere check
+        // THIS CODE IS FAULTY
+        animator.SetTrigger("Land");
+        // What this code currently does is makes the trigger "Land" fire every frame.
         return Physics.Raycast(transform.position + Vector3.up * 0.03f, Vector3.down, groundCheckDistance);
     }
 

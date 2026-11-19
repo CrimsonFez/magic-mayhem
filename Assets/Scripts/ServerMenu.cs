@@ -27,7 +27,7 @@ public class ServerMenu : MonoBehaviour
 
         // todo: go to map selection
         menuPanel.SetActive(false);
-        networkManager.sceneModule.LoadSceneAsync("DebugMap");
+        networkManager.sceneModule.LoadSceneAsync("Librarium");
     }
 
     private void Join()
