@@ -53,7 +53,7 @@ public class LobbyManager : NetworkBehaviour
         }
         countdown.value = 0;
         
-        networkManager.sceneModule.LoadSceneAsync("DebugMap");
+        networkManager.sceneModule.LoadSceneAsync("Librarium");
     }
 
     private void CancelCountdown()

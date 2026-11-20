@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/GameScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/Librarium.unity
+    guid: 58db8e69ff90b5a4788127b1090bda59
+  - enabled: 1
     path: Assets/Scenes/DebugMap.unity
     guid: d42f57d77f72f2143ba409e28f8bc817
   - enabled: 1
