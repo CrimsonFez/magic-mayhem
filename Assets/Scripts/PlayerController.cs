@@ -3,10 +3,14 @@ using PurrNet;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : NetworkBehaviour
 {
+    // Initialize variables for movement, look, and references to other components
+
+
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 10f;
     [SerializeField] private float jumpForce = 1f;
@@ -14,7 +18,8 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float groundCheckDistance = 0.2f;
 
     [Header("Look Settings")]
-    [SerializeField] private float lookSensitivity = 80f;
+    [SerializeField] Slider mouseSensitivityScroll;
+    [SerializeField] private float lookSensitivity = 60f;
     [SerializeField] private float maxLookAngle = 80f;
 
     [Header("References")]
@@ -174,6 +179,11 @@ public class PlayerController : NetworkBehaviour
         animator.SetTrigger("Land");
         // What this code currently does is makes the trigger "Land" fire every frame.
         return Physics.Raycast(transform.position + Vector3.up * 0.03f, Vector3.down, groundCheckDistance);
+    }
+
+    public void ApplyMouseSensitivity()
+    {
+        lookSensitivity =  mouseSensitivityScroll.value;
     }
 
 #if UNITY_EDITOR
