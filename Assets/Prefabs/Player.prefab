@@ -1971,8 +1971,11 @@ MonoBehaviour:
   jumpForce: 1.25
   gravity: -9.81
   groundCheckDistance: 0.2
+  boostUpForce: 6
+  boostDirForce: 8
+  maxAirBoosts: 1
   mouseSensitivityScroll: {fileID: 5080139064207795874}
-  lookSensitivity: 0.1
+  lookSensitivity: 0.3
   maxLookAngle: 80
   cameraHolder: {fileID: 7488429199628387700}
   player: {fileID: 4827191555764146610}
@@ -2070,12 +2073,6 @@ MonoBehaviour:
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 
   _directChildren: []
-  health:
-    _value: 100
-    _ownerAuth: 0
-    _ownerOnly: 0
-    _sendIntervalInSeconds: 0
-    _initialValue: 100
 --- !u!114 &3656458799365628870
 MonoBehaviour:
   m_ObjectHideFlags: 0

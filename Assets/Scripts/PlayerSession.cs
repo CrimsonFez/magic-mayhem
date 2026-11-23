@@ -81,17 +81,24 @@ public class PlayerSession : PlayerIdentity<PlayerSession>
     [TargetRpc]
     private void OnSpawnPlayerRpc(PlayerID playerID, Player player)
     {
-
         PlayerSpawned?.Invoke(player);
+        LocalEventBus.RaisePlayerSpawned();
     }
 
     private void HandlePlayerDied(Player player)
     {
         if (!isServer) return;
         player.PlayerDied -= HandlePlayerDied;
+        OnPlayerDiedRpc(player.owner.Value);
         Destroy(player.gameObject);
         StopAllCoroutines();
         StartCoroutine(RespawnCountdownRoutine(5, SpawnPlayer));
+    }
+
+    [TargetRpc]
+    private void OnPlayerDiedRpc(PlayerID playerID)
+    {
+        LocalEventBus.RaisePlayerDied();
     }
 
     private System.Collections.IEnumerator RespawnCountdownRoutine(int seconds, System.Action callback)

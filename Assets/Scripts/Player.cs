@@ -43,7 +43,7 @@ public class Player : NetworkBehaviour
     {
         if (!isOwner) return;
         Debug.Log($"Health: {newValue}");
-        UIEventBus.RaiseHealthChanged(newValue);
+        LocalEventBus.RaiseHealthChanged(newValue);
     }
 
     // Server-only: call this from hit detection

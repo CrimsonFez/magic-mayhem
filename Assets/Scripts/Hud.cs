@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 using PurrNet;
+using System.Threading.Tasks;
 
 [RequireComponent(typeof(UIDocument))]
 public class Hud : NetworkBehaviour
@@ -99,7 +100,7 @@ public class Hud : NetworkBehaviour
             style =
             {
                 color = Color.purple,
-                fontSize = 96,
+                fontSize = 69,
                 position = Position.Absolute,
                 top = 0, left = 0, right = 0, bottom = 0,
                 unityTextAlign = TextAnchor.MiddleCenter
@@ -137,8 +138,10 @@ public class Hud : NetworkBehaviour
 
         MatchManager.Main.Countdown.onChanged += UpdateCountdown;
         MatchManager.Main.MatchEnded.AddListener(MatchEndedMessage);
-        UIEventBus.HealthChanged += UpdateHealth;
-        UIEventBus.AmmoChanged += UpdateAmmo;
+        LocalEventBus.HealthChanged += UpdateHealth;
+        LocalEventBus.AmmoChanged += UpdateAmmo;
+        LocalEventBus.PlayerDied += HandlePlayerDied;
+        LocalEventBus.PlayerSpawned += HandlePlayerSpawned;
         playerSession.DeathsChanged += UpdateDeaths;
         playerSession.KillsChanged += UpdateKills;
     }
@@ -149,8 +152,10 @@ public class Hud : NetworkBehaviour
         if (!isOwner) return;
         MatchManager.Main.Countdown.onChanged -= UpdateCountdown;
         MatchManager.Main.MatchEnded.RemoveListener(MatchEndedMessage);
-        UIEventBus.HealthChanged -= UpdateHealth;
-        UIEventBus.AmmoChanged -= UpdateAmmo;
+        LocalEventBus.HealthChanged -= UpdateHealth;
+        LocalEventBus.AmmoChanged -= UpdateAmmo;
+        LocalEventBus.PlayerDied -= HandlePlayerDied;
+        LocalEventBus.PlayerSpawned -= HandlePlayerSpawned;
         playerSession.DeathsChanged -= UpdateDeaths;
         playerSession.KillsChanged -= UpdateKills;
     }
@@ -183,5 +188,17 @@ public class Hud : NetworkBehaviour
     void UpdateAmmo(int value)
     {
         ammo.text = value.ToString();
+    }
+
+    async void HandlePlayerSpawned()
+    {
+        message.text = "get out there and kill, kill, kill!";
+        await Awaitable.WaitForSecondsAsync(3f);
+        message.text = "";
+    }
+
+    void HandlePlayerDied()
+    {
+        message.text = "you died";
     }
 }

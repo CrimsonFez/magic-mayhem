@@ -243,6 +243,7 @@ public class WeaponController : NetworkBehaviour
 
     private void OnShotsRemainingChanged(int value)
     {
-        UIEventBus.RaiseAmmoChange(value);
+        if (!isOwner) return;
+        LocalEventBus.RaiseAmmoChange(value);
     }
 }
