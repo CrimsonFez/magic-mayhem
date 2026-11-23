@@ -17,6 +17,13 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float gravity = -9.81f;
     [SerializeField] private float groundCheckDistance = 0.2f;
 
+    [Header("Air Boost")]
+    [SerializeField] private float boostUpForce = 6f;
+    [SerializeField] private float boostDirForce = 8f;
+    [SerializeField] private int maxAirBoosts = 1;
+
+    private int airBoostsUsed;
+
     [Header("Look Settings")]
     [SerializeField] Slider mouseSensitivityScroll;
     [SerializeField] private float lookSensitivity = 0.3f;
@@ -113,12 +120,14 @@ public class PlayerController : NetworkBehaviour
             velocity.y = -2f;
         }
 
-        Vector3 desiredVelocity = (transform.right * moveInput.x + transform.forward * moveInput.y) * moveSpeed;
+        Vector3 inputVelocity = transform.right * moveInput.x + transform.forward * moveInput.y;
+        Vector3 desiredVelocity = inputVelocity * moveSpeed;
 
         if (isGrounded)
         {
             velocity.x = desiredVelocity.x;
             velocity.z = desiredVelocity.z;
+            airBoostsUsed = 0;
         }
         else if (airControl > 0f)
         {
@@ -130,14 +139,24 @@ public class PlayerController : NetworkBehaviour
             velocity.z = horizontal.z;
         }
 
-        // if grounded and jump pressed then calculate upward velocity
-        if (jumpPressed && isGrounded)
+        if (jumpPressed)
         {
-            // todo: remove log line
-            Debug.Log("player jumped");
-            animator.SetTrigger("Jump");
-            velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
+            if (isGrounded)
+            {
+                animator.SetTrigger("Jump");
+                velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
+            } else if (airBoostsUsed < maxAirBoosts)
+            {
+                airBoostsUsed++;
+                animator.SetTrigger("Jump");
+                velocity.y = boostUpForce;
+                
+
+                velocity.x += inputVelocity.x * boostDirForce;
+                velocity.z += inputVelocity.z * boostDirForce;
+            }
         }
+
         jumpPressed = false; // reset jump
 
         // apply gravity
