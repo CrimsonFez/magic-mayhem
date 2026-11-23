@@ -1971,9 +1971,9 @@ MonoBehaviour:
   jumpForce: 1.25
   gravity: -9.81
   groundCheckDistance: 0.2
-  boostUpForce: 6
-  boostDirForce: 8
-  maxAirBoosts: 1
+  boostForce: 14
+  boostAngle: 60
+  maxAirBoosts: 2
   mouseSensitivityScroll: {fileID: 5080139064207795874}
   lookSensitivity: 0.3
   maxLookAngle: 80

@@ -10,7 +10,6 @@ public class PlayerController : NetworkBehaviour
 {
     // Initialize variables for movement, look, and references to other components
 
-
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 10f;
     [SerializeField] private float jumpForce = 1f;
@@ -18,9 +17,9 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float groundCheckDistance = 0.2f;
 
     [Header("Air Boost")]
-    [SerializeField] private float boostUpForce = 6f;
-    [SerializeField] private float boostDirForce = 8f;
-    [SerializeField] private int maxAirBoosts = 1;
+    [SerializeField] private float boostForce = 14f;
+    [SerializeField] private float boostAngle = 60f;
+    [SerializeField] private int maxAirBoosts = 2;    
 
     private int airBoostsUsed;
 
@@ -111,6 +110,8 @@ public class PlayerController : NetworkBehaviour
 
     private float airControl = 1f;
 
+    private float airTime;
+
     private void HandleMovement()
     {
         bool isGrounded = IsGrounded();
@@ -131,32 +132,39 @@ public class PlayerController : NetworkBehaviour
             velocity.x = desiredVelocity.x;
             velocity.z = desiredVelocity.z;
             airBoostsUsed = 0;
+            airTime = 0f;
         }
-        else if (airControl > 0f)
-        {
-            Vector3 horizontal = new(velocity.x, 0f, velocity.z);
-            // try to move from current position to desired position
-            // percent of distance moved is from airControl * moveSpeed * time since last frame (Time.deltaTime)
-            horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * (moveSpeed+5f) * Time.deltaTime);
-            velocity.x = horizontal.x;
-            velocity.z = horizontal.z;
+        else {
+            airTime += Time.deltaTime;
+            if (airControl > 0f) {
+                Vector3 horizontal = new(velocity.x, 0f, velocity.z);
+                // try to move from current position to desired position
+                // percent of distance moved is from airControl * moveSpeed * time since last frame (Time.deltaTime)
+                horizontal = Vector3.MoveTowards(horizontal, desiredVelocity, airControl * (moveSpeed+5f) * Time.deltaTime);
+                velocity.x = horizontal.x;
+                velocity.z = horizontal.z;
+            }
         }
+
+        animator.SetBool("Grounded", airTime < 0.1f);
 
         if (jumpPressed)
         {
+            animator.SetTrigger("Jump");
             if (isGrounded)
             {
-                animator.SetTrigger("Jump");
                 velocity.y = Mathf.Sqrt(jumpForce * -2f * gravity);
             } else if (airBoostsUsed < maxAirBoosts)
             {
-                airBoostsUsed++;
-                animator.SetTrigger("Jump");
-                velocity.y = boostUpForce;
-                
+                float inputAmount = Mathf.Clamp01(inputVelocity.magnitude);
+                Vector3 horizontalDir = inputAmount > 0.01f ? inputVelocity.normalized : Vector3.zero;
 
-                velocity.x += inputVelocity.x * boostDirForce;
-                velocity.z += inputVelocity.z * boostDirForce;
+                float angle = inputAmount * boostAngle * Mathf.Deg2Rad;
+
+                velocity.y = Mathf.Cos(angle) * boostForce;
+                velocity.x += horizontalDir.x * Mathf.Sin(angle) * boostForce;
+                velocity.z += horizontalDir.z * Mathf.Sin(angle) * boostForce;
+                airBoostsUsed++;
             }
         }
 
@@ -171,8 +179,6 @@ public class PlayerController : NetworkBehaviour
         animator.SetFloat("Forward", moveInput.y);
         animator.SetFloat("Sideways", moveInput.x);
     }
-    private bool isAirborne =  false; //I seriously don't understand how to make this work at all. I don't even know how to check whether or not we are grounded!
-
 
     private Vector2 lookDirection;
     private float verticalRotation = 0f;
@@ -214,9 +220,6 @@ public class PlayerController : NetworkBehaviour
 
     private bool IsGrounded()
     {
-        // THIS CODE IS FAULTY
-        animator.SetTrigger("Land");
-        // What this code currently does is makes the trigger "Land" fire every frame.
         return Physics.Raycast(transform.position + Vector3.up * 0.03f, Vector3.down, groundCheckDistance);
     }
 
