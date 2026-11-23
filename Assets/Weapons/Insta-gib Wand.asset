@@ -18,7 +18,9 @@ MonoBehaviour:
   damage: 50
   cooldown: 0.6
   automatic: 0
-  range: 80
+  hasCapacity: 1
+  capacity: 5
+  range: 200
   hitMask:
     serializedVersion: 2
     m_Bits: 83

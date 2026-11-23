@@ -8,4 +8,9 @@ public class UIEventBus
     {
         HealthChanged?.Invoke(value);
     }
+    public static System.Action<int> AmmoChanged;
+    public static void RaiseAmmoChange(int value)
+    {
+        AmmoChanged?.Invoke(value);
+    }
 }

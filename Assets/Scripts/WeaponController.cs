@@ -67,9 +67,17 @@ public class WeaponController : NetworkBehaviour
     {
         base.OnSpawned();
         RefreshModel();
+        shotsRemaining.onChanged += OnShotsRemainingChanged;
+    }
+
+    protected override void OnDespawned()
+    {
+        base.OnDespawned();
+        shotsRemaining.onChanged -= OnShotsRemainingChanged;
     }
 
     private bool _hasFired;
+    readonly private SyncVar<int> shotsRemaining = new(0);
     private void Update()
     {
         if (!isOwner) return;
@@ -157,6 +165,16 @@ public class WeaponController : NetworkBehaviour
         {
             SpawnTracer(equippedIndex.value, muzzlePos, end);
         }
+
+        if (Current.hasCapacity)
+        {
+            shotsRemaining.value--;
+            if (shotsRemaining.value == 0)
+            {
+                equippedIndex.value = -1;
+                RefreshModel();
+            }
+        }
     }
 
     // the server tells each client to run this code
@@ -190,7 +208,7 @@ public class WeaponController : NetworkBehaviour
     // spawn the weapon model and place under the specified holder
     private void RefreshModel()
     {
-        if (_currentModel != null) Destroy(_currentModel);
+        if (_currentModel != null) Destroy(_currentModel.gameObject);
         _currentModel = null;
 
         var weapon = Current;
@@ -219,6 +237,12 @@ public class WeaponController : NetworkBehaviour
         if (index < 0) return false;
 
         equippedIndex.value = index;
+        shotsRemaining.value = weapon.capacity;
         return true;
+    }
+
+    private void OnShotsRemainingChanged(int value)
+    {
+        UIEventBus.RaiseAmmoChange(value);
     }
 }

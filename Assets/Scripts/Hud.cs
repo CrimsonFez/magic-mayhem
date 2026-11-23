@@ -25,6 +25,8 @@ public class Hud : NetworkBehaviour
     private Label message;
 
     private Label health;
+
+    private Label ammo;
     
     protected override void OnSpawned()
     {
@@ -106,18 +108,28 @@ public class Hud : NetworkBehaviour
         };
         root.Add(message);
 
+        var bottomRightDiv = new VisualElement{style={right=24,bottom=24,position=Position.Absolute}};
+
         health = new Label
         {
             style =
             {
                 color = Color.darkRed,
                 fontSize = 24,
-                position = Position.Absolute,
-                right = 24, bottom = 24
             },
-            pickingMode = PickingMode.Ignore
         };
-        root.Add(health);
+
+        ammo = new Label
+        {
+            style =
+            {
+                color = Color.softYellow,
+                fontSize = 24,
+            }
+        };
+        bottomRightDiv.Add(ammo);
+        bottomRightDiv.Add(health);
+        root.Add(bottomRightDiv);
 
         UpdateCountdown(MatchManager.Main.Countdown.value);
         UpdateDeaths(playerSession.Deaths);
@@ -126,6 +138,7 @@ public class Hud : NetworkBehaviour
         MatchManager.Main.Countdown.onChanged += UpdateCountdown;
         MatchManager.Main.MatchEnded.AddListener(MatchEndedMessage);
         UIEventBus.HealthChanged += UpdateHealth;
+        UIEventBus.AmmoChanged += UpdateAmmo;
         playerSession.DeathsChanged += UpdateDeaths;
         playerSession.KillsChanged += UpdateKills;
     }
@@ -137,6 +150,7 @@ public class Hud : NetworkBehaviour
         MatchManager.Main.Countdown.onChanged -= UpdateCountdown;
         MatchManager.Main.MatchEnded.RemoveListener(MatchEndedMessage);
         UIEventBus.HealthChanged -= UpdateHealth;
+        UIEventBus.AmmoChanged -= UpdateAmmo;
         playerSession.DeathsChanged -= UpdateDeaths;
         playerSession.KillsChanged -= UpdateKills;
     }
@@ -164,5 +178,10 @@ public class Hud : NetworkBehaviour
     void UpdateDeaths(int value)
     {
         deaths.text = value.ToString();
+    }
+
+    void UpdateAmmo(int value)
+    {
+        ammo.text = value.ToString();
     }
 }
