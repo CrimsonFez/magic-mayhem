@@ -2,11 +2,10 @@ using PurrNet;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(Player))]
 public class WeaponController : NetworkBehaviour
 {
     [Header("Input")]
-    [SerializeField] private Camera playerCamera;
+    [SerializeField] private Transform cameraTransform;
     [SerializeField] private UnityEngine.InputSystem.PlayerInput playerInput;
 
     [Header("Weapons")]
@@ -24,9 +23,10 @@ public class WeaponController : NetworkBehaviour
     [SerializeField] private Transform wandHolder;
     [SerializeField] private Transform handHolder;
 
-    private WeaponModel _currentModel;
+    [Header("References")]
+    [SerializeField] private Player player;
 
-    private Player _player;
+    private WeaponModel _currentModel;
     
     // server-side cooldown
     private float _nextFireTime;
@@ -46,18 +46,6 @@ public class WeaponController : NetworkBehaviour
             }
 
             return availableWeapons[i];
-        }
-    }
-
-    private Player Player
-    {
-        get
-        {
-            if (_player == null)
-            {
-                _player = GetComponent<Player>();
-            }
-            return _player;
         }
     }
 
@@ -85,7 +73,7 @@ public class WeaponController : NetworkBehaviour
     private void Update()
     {
         if (!isOwner) return;
-        if (playerCamera == null || Player.IsDead) return;
+        if (cameraTransform == null || player.IsDead) return;
 
         bool shouldFire = false;
         var weapon = Current;
@@ -118,9 +106,8 @@ public class WeaponController : NetworkBehaviour
         {
             _nextLocalFireTime = Time.time + weapon.cooldown;
 
-            var cam = playerCamera.transform;
             // tell the server where the camera is and where its looking
-            FireServer(cam.position, cam.forward);
+            FireServer(cameraTransform.position, cameraTransform.forward);
         }
     }
 
@@ -130,12 +117,12 @@ public class WeaponController : NetworkBehaviour
     [ServerRpc]
     private void FireServer(Vector3 origin, Vector3 direction)
     {
-        if (Player.IsDead || Current == null) return;
+        if (player.IsDead || Current == null) return;
         if (Time.time < _nextFireTime) return;
 
         _nextFireTime = Time.time + Current.cooldown * 0.9f;
 
-        Vector3 eyePos = Player.transform.position + Vector3.up * EyeHeight;
+        Vector3 eyePos = transform.position + Vector3.up * EyeHeight;
 
         // use sqrMagnitude to calculate length between the vector3s and compare to maxOriginOffset
         // use sqrMagnitued instead of magnitude since its cheaper to run
@@ -157,9 +144,9 @@ public class WeaponController : NetworkBehaviour
         var muzzlePos = _currentModel.Muzzle.position;
         var directionRelMuzzle = (aimPoint - muzzlePos).normalized;
 
-        var shot = new ShotContext
+        var shot = new AttackContext
         {
-            shooter = Player,
+            attacker = owner.Value,
             origin = muzzlePos,
             direction = directionRelMuzzle,
             aimPoint = aimPoint

@@ -4,8 +4,6 @@ using UnityEngine.Rendering;
 
 public class PlayerBodyVisibility : NetworkBehaviour
 {
-    [SerializeField] Camera playerCamera;
-
     Renderer[] _bodyRenderers;
 
     void Awake()

@@ -23,10 +23,11 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float maxLookAngle = 80f;
 
     [Header("References")]
-    [SerializeField] private Camera playerCamera;
+    [SerializeField] private Transform cameraHolder;
 
     [SerializeField] private Player player;
     [SerializeField] private NetworkAnimator animator;
+    [SerializeField] private UnityEngine.InputSystem.PlayerInput playerInput;
     
     private CharacterController characterController;
 
@@ -36,32 +37,48 @@ public class PlayerController : NetworkBehaviour
     protected override void OnSpawned()
     {
         base.OnSpawned();
-
-        enabled = isOwner; // only enable this GameObject for the owner
-        playerCamera.gameObject.SetActive(isOwner); // activate the camera when we're the owner
+        characterController = GetComponent<CharacterController>();
+        ApplyOwnership();
     }
 
-    private void OnDisable()
+    public void CaptureCursor()
     {
+        if (!isOwner) return;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    public void ReleaseCursor()
+    {
+        if (!isOwner) return;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
 
-    private void Start()
+    private void OnDisable()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        characterController = GetComponent<CharacterController>();
+        ReleaseCursor();
+    }
 
-        if (playerCamera == null)
+    private void ApplyOwnership()
+    {
+        Debug.Log($"[{name}] ApplyOwnership isOwner={isOwner} owner={owner} localPlayer={localPlayer} isServer={isServer} isClient={isClient}", this);
+        enabled = isOwner;
+        if (playerInput)
         {
-            enabled = false;
-            return;
+            playerInput.enabled = isOwner;
+            playerInput.camera = CameraController.Main.Camera;
+        }
+        if (isOwner)
+        {
+            CaptureCursor();
+            CameraController.Main.Follow(cameraHolder);
         }
     }
 
     private void Update()
     {
+        if (!isOwner) return;
         HandleMovement();
         HandleRotation();
     }
@@ -70,14 +87,14 @@ public class PlayerController : NetworkBehaviour
     // should be reset to false after using
     private bool jumpPressed;
 
-    void OnJump()
+    public void OnJump()
     {
         jumpPressed = true;
     }
     // move input from PlayerInput
     private Vector2 moveInput;
 
-    void OnMovement(InputValue value)
+    public void OnMovement(InputValue value)
     {
         moveInput = value.Get<Vector2>();
     }
@@ -138,7 +155,7 @@ public class PlayerController : NetworkBehaviour
     private Vector2 lookDirection;
     private float verticalRotation = 0f;
 
-    void OnLook(InputValue value)
+    public void OnLook(InputValue value)
     {
         lookDirection = value.Get<Vector2>();
     }
@@ -150,7 +167,7 @@ public class PlayerController : NetworkBehaviour
 
         verticalRotation -= mouseY;
         verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);
-        playerCamera.transform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+        cameraHolder.transform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
 
         transform.Rotate(Vector3.up * mouseX);
     }
@@ -170,7 +187,7 @@ public class PlayerController : NetworkBehaviour
         // todo: make push force dynamic based on mass and speed
         body.linearVelocity = pushDir * 2.0f;
 
-        // todo: apply force back on player character
+        // todo: apply force back on character
     }
 
     private bool IsGrounded()
