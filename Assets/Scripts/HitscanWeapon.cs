@@ -21,7 +21,7 @@ public class HitscanWeaponData : WeaponData
             var target = hit.collider.GetComponentInParent<Player>();
             if (target == null) continue;
             if (!target.owner.HasValue) continue;
-            if (target.owner.Value == ctx.attacker) continue;
+            if (target.owner.Value == ctx.attacker.owner.Value) continue;
 
             hitPoint = hit.point;
             target.TakeDamage(damage, ctx.attacker);

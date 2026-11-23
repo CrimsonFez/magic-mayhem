@@ -154,7 +154,7 @@ public class WeaponController : NetworkBehaviour
 
         var shot = new AttackContext
         {
-            attacker = owner.Value,
+            attacker = player,
             origin = muzzlePos,
             direction = directionRelMuzzle,
             aimPoint = aimPoint

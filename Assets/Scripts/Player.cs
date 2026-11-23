@@ -37,7 +37,7 @@ public class Player : NetworkBehaviour
     }
 
     public event System.Action PlayerChanged;
-    public event System.Action<Player> PlayerDied;
+    public event System.Action<Player, Player> PlayerDied;
 
     private void OnHealthChanged(int newValue)
     {
@@ -47,7 +47,7 @@ public class Player : NetworkBehaviour
     }
 
     // Server-only: call this from hit detection
-    public void TakeDamage(int amount, PlayerID attacker)
+    public void TakeDamage(int amount, Player attacker)
     {
         if (!isServer) return;
 
@@ -56,7 +56,7 @@ public class Player : NetworkBehaviour
         if (health.value == 0)
         {
             Debug.Log($"killing player {owner.Value}");
-            if (PlayerSession.TryGetPlayer(attacker, out var attackerSession))
+            if (PlayerSession.TryGetPlayer(attacker.owner.Value, out var attackerSession))
             {
                 attackerSession.AddKill();
             }
@@ -64,7 +64,7 @@ public class Player : NetworkBehaviour
             {
                 localSession.AddDeath();
             }
-            PlayerDied?.Invoke(this);
+            PlayerDied?.Invoke(this, attacker);
         }
     }
 }

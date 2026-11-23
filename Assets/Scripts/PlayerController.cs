@@ -48,16 +48,19 @@ public class PlayerController : NetworkBehaviour
         ApplyOwnership();
     }
 
+    private bool cursorCaptured;
+
     public void CaptureCursor()
     {
         if (!isOwner) return;
+        cursorCaptured = true;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
     public void ReleaseCursor()
     {
-        if (!isOwner) return;
+        if (!cursorCaptured) return;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }

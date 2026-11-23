@@ -85,20 +85,21 @@ public class PlayerSession : PlayerIdentity<PlayerSession>
         LocalEventBus.RaisePlayerSpawned();
     }
 
-    private void HandlePlayerDied(Player player)
+    private void HandlePlayerDied(Player player, Player attacker)
     {
         if (!isServer) return;
         player.PlayerDied -= HandlePlayerDied;
-        OnPlayerDiedRpc(player.owner.Value);
+        OnPlayerDiedRpc(player.owner.Value, attacker);
         Destroy(player.gameObject);
         StopAllCoroutines();
         StartCoroutine(RespawnCountdownRoutine(5, SpawnPlayer));
     }
 
     [TargetRpc]
-    private void OnPlayerDiedRpc(PlayerID playerID)
+    private void OnPlayerDiedRpc(PlayerID playerID, Player attacker)
     {
         LocalEventBus.RaisePlayerDied();
+        CameraController.Main.Follow(attacker.transform, CameraController.Mode.Track);
     }
 
     private System.Collections.IEnumerator RespawnCountdownRoutine(int seconds, System.Action callback)
