@@ -44,12 +44,13 @@ public class LobbyManager : NetworkBehaviour
         StartCoroutine(CountdownRoutine(seconds));
     }
 
+    private static readonly WaitForSeconds OneSecond = new(1f);
     private System.Collections.IEnumerator CountdownRoutine(int seconds)
     {
         for (int i = seconds; i > 0; i--)
         {
             countdown.value = i;
-            yield return new WaitForSeconds(1f);
+            yield return OneSecond;
         }
         countdown.value = 0;
         

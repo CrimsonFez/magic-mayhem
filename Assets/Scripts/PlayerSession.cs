@@ -1,4 +1,3 @@
-using System;
 using PurrNet;
 using UnityEngine;
 
@@ -71,6 +70,12 @@ public class PlayerSession : PlayerIdentity<PlayerSession>
         CurrentPlayer.GiveOwnership(owner.Value);
         CurrentPlayer.PlayerDied += HandlePlayerDied;
         OnSpawnPlayerRpc(owner.Value, CurrentPlayer);
+    }
+
+    public void DespawnPlayer()
+    {
+        if (!isServer) return;
+        if (CurrentPlayer) Destroy(CurrentPlayer.gameObject);
     }
 
     [TargetRpc]

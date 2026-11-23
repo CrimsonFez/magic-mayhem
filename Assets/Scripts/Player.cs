@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class Player : NetworkBehaviour
 {
-    [SerializeField] private SyncVar<int> health = new(100);
+    readonly private SyncVar<int> health = new(100);
 
     public int Health
     {
@@ -21,9 +21,19 @@ public class Player : NetworkBehaviour
         }
     }
 
-    private void Awake()
+    protected override void OnSpawned()
     {
+        base.OnSpawned();
+        if (!isOwner) return;
         health.onChanged += OnHealthChanged;
+        OnHealthChanged(health.value);
+    }
+
+    protected override void OnDespawned()
+    {
+        base.OnDespawned();
+        if (!isOwner) return;
+        health.onChanged -= OnHealthChanged;
     }
 
     public event System.Action PlayerChanged;
@@ -31,9 +41,9 @@ public class Player : NetworkBehaviour
 
     private void OnHealthChanged(int newValue)
     {
+        if (!isOwner) return;
         Debug.Log($"Health: {newValue}");
-
-        PlayerChanged?.Invoke();
+        UIEventBus.RaiseHealthChanged(newValue);
     }
 
     // Server-only: call this from hit detection
@@ -50,7 +60,7 @@ public class Player : NetworkBehaviour
             {
                 attackerSession.AddKill();
             }
-            if (PlayerSession.TryGetLocal(out var localSession))
+            if (PlayerSession.TryGetPlayer(owner.Value, out var localSession))
             {
                 localSession.AddDeath();
             }

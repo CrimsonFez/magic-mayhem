@@ -19,7 +19,7 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Look Settings")]
     [SerializeField] Slider mouseSensitivityScroll;
-    [SerializeField] private float lookSensitivity = 60f;
+    [SerializeField] private float lookSensitivity = 0.3f;
     [SerializeField] private float maxLookAngle = 80f;
 
     [Header("References")]
@@ -162,8 +162,8 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleRotation()
     {
-        float mouseX = lookDirection.x * lookSensitivity * Time.deltaTime;
-        float mouseY = lookDirection.y * lookSensitivity * Time.deltaTime;
+        float mouseX = lookDirection.x * lookSensitivity;
+        float mouseY = lookDirection.y * lookSensitivity;
 
         verticalRotation -= mouseY;
         verticalRotation = Mathf.Clamp(verticalRotation, -maxLookAngle, maxLookAngle);

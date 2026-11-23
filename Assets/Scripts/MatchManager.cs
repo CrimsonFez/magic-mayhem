@@ -15,6 +15,11 @@ public class MatchManager : NetworkBehaviour
         if (isServer) StartMatch();
     }
 
+    protected override void OnDespawned()
+    {
+        base.OnDespawned();
+    }
+
     [SerializeField] private List<Transform> spawnPoints = new();
 
     public Transform GetSpawnPoint()
@@ -57,10 +62,34 @@ public class MatchManager : NetworkBehaviour
         {
             session.Value.SpawnPlayer();
         }
+        StartCoroutine(CountdownRoutine(90, EndMatch));
     }
 
     public void EndMatch()
     {
         IsStarted = false;
+        foreach (var session in PlayerSession.allPlayers)
+        {
+            session.Value.DespawnPlayer();
+        }
+        MatchEnded?.Invoke();
+        StartCoroutine(CountdownRoutine(3, () => networkManager.sceneModule.LoadSceneAsync("Lobby")));
+    }
+
+    public SyncEvent MatchEnded = new(false);
+
+    public SyncVar<int> Countdown = new(-1);
+
+    private static readonly WaitForSeconds OneSecond = new(1f);
+
+    private System.Collections.IEnumerator CountdownRoutine(int seconds, System.Action callback)
+    {
+        for (int i = seconds; i > 0; i--)
+        {
+            Countdown.value = i;
+            yield return OneSecond;
+        }
+        Countdown.value = 0;
+        callback();
     }
 }

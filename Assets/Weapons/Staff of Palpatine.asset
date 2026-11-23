@@ -15,7 +15,7 @@ MonoBehaviour:
   modelPrefab: {fileID: 7488688701916941302, guid: 8a16802bbb74faae5b5d14a4bafc4912, type: 3}
   holderType: 1
   tracerPrefab: {fileID: 7792254957854369323, guid: 7744f842da5a1d97ba9af2e6e56c4496, type: 3}
-  damage: 2
+  damage: 10
   cooldown: 0.1
   automatic: 1
   range: 80

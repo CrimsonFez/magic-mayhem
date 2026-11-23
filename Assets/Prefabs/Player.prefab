@@ -1972,7 +1972,7 @@ MonoBehaviour:
   gravity: -9.81
   groundCheckDistance: 0.2
   mouseSensitivityScroll: {fileID: 5080139064207795874}
-  lookSensitivity: 80
+  lookSensitivity: 0.1
   maxLookAngle: 80
   cameraHolder: {fileID: 7488429199628387700}
   player: {fileID: 4827191555764146610}
@@ -2202,10 +2202,10 @@ MonoBehaviour:
   m_FillRect: {fileID: 7061912618284353462}
   m_HandleRect: {fileID: 371006301799337005}
   m_Direction: 0
-  m_MinValue: 20
-  m_MaxValue: 120
+  m_MinValue: 0.1
+  m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 60
+  m_Value: 0.3
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
